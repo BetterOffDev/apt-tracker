@@ -1,0 +1,55 @@
+name: Monthly data update reminder
+
+# Opens a GitHub issue on the 1st of each month as a reminder to refresh the
+# data. It changes nothing in the repo: the refresh itself is run locally with
+# scripts/update.sh, reviewed, then committed and pushed by hand.
+
+on:
+  schedule:
+    - cron: '0 14 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Microsoft's map for changes
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/ms.json" \
+            https://raw.githubusercontent.com/microsoft/mstic/master/PublicFeeds/ThreatActorNaming/MicrosoftMapping.json
+          python3 scripts/check_microsoft.py "$RUNNER_TEMP/ms.json" data > "$RUNNER_TEMP/ms-report.txt"
+
+      - name: Open the reminder issue
+        run: |
+          title="Data update due: $(date -u +%Y-%m)"
+          if [ -n "$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[].number')" ]; then
+            echo "An open issue for this month already exists."
+            exit 0
+          fi
+          gh label create data-update --color 0e8a16 --description "Monthly data refresh" 2>/dev/null || true
+          {
+            echo "Time for the monthly refresh of the tracker data."
+            echo
+            echo "- [ ] Run \`scripts/update.sh\` locally"
+            echo "- [ ] Review \`git diff data\` and the report it prints"
+            echo "- [ ] Check any new, renamed or changed vendor names against the vendor's own page, and edit \`data/apt-groups.json\` by hand if needed"
+            echo "- [ ] Commit and push (the Pages workflow deploys the site)"
+            echo "- [ ] Announce the update, if you want to"
+            echo
+            echo "### Microsoft naming map: changes since the last snapshot"
+            echo
+            echo "This is a preview. \`scripts/update.sh\` produces the same report and then saves the new snapshot."
+            echo
+            echo '```'
+            head -c 50000 "$RUNNER_TEMP/ms-report.txt"
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+          gh issue create --title "$title" --label data-update --body-file "$RUNNER_TEMP/body.md"

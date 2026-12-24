@@ -15,7 +15,12 @@ Everything here comes from public sources (listed below). The tracker is a resea
 | `data/apt-groups.csv` | The same data flattened for spreadsheets |
 | `scripts/refresh_attack.py` | Rebuilds the ATT&CK fields from MITRE's data and rewrites both data files |
 | `scripts/build_site.sh` | Assembles the publishable site in `_site/` (the page plus a copy of `data/`) |
+| `scripts/update.sh` | One command to refresh the ATT&CK data, check Microsoft's map and validate |
+| `scripts/check_microsoft.py` | Reports changes in Microsoft's naming map; never edits the data |
+| `scripts/validate.py` | Sanity-checks the JSON and CSV |
+| `data/microsoft-mapping.json` | Snapshot of Microsoft's naming map, used to spot changes (see Sources and credits) |
 | `.github/workflows/pages.yml` | Builds the site and deploys it to GitHub Pages on every push to `main` |
+| `.github/workflows/monthly-update-reminder.yml` | Opens a monthly issue reminding you to run the update |
 
 ## Using the tracker
 
@@ -62,16 +67,22 @@ Each record in `data/apt-groups.json` is one intrusion set as the vendors overla
 
 The CSV has the same columns minus `attack_techniques`, plus `technique_ids`. List values are joined with `; `.
 
-## Refreshing the ATT&CK data
+## Updating the data
 
-`scripts/refresh_attack.py` re-derives `attack_techniques`, `initial_access` and `technique_count` from MITRE's STIX data, skipping revoked and deprecated objects. It leaves vendor names, sponsors, sectors, notes and caveats alone.
+A monthly GitHub Actions reminder (`.github/workflows/monthly-update-reminder.yml`) opens an issue on the 1st with a checklist and a preview of what changed in Microsoft's naming map. The update itself is run and reviewed by hand:
 
 ```
-curl -L -o enterprise-attack.json https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/enterprise-attack.json
-python3 scripts/refresh_attack.py enterprise-attack.json data
+scripts/update.sh
+git diff data
 ```
 
-The download is about 50 MB and is git-ignored. Vendor-name changes aren't automated. Check them by hand against the sources below.
+`scripts/update.sh` does three things and commits nothing:
+
+1. **ATT&CK techniques:** downloads MITRE's STIX data (about 50 MB, deleted afterwards) and runs `scripts/refresh_attack.py`, which re-derives `attack_techniques`, `initial_access` and `technique_count`. Revoked and deprecated objects are skipped. Vendor names, sponsors, sectors, notes and caveats are left alone.
+2. **Microsoft names:** downloads Microsoft's naming map and runs `scripts/check_microsoft.py`, which reports new, removed and changed actors since the last snapshot (`data/microsoft-mapping.json`), and rows whose Microsoft name has disappeared. It only reports. Vendor names are never edited automatically, so check anything it flags against the vendor's own page and edit `data/apt-groups.json` by hand.
+3. **Validation:** runs `scripts/validate.py`, which checks fields, countries, MITRE IDs, counts and that the CSV matches the JSON.
+
+When you're happy with the diff, commit and push. The Pages workflow deploys the site. CrowdStrike and Mandiant names have no machine-readable source, so they are only caught through Microsoft's alias lists and manual checks.
 
 ## How the mappings were built
 
