@@ -1,0 +1,7 @@
+# Built site (scripts/build_site.sh)
+_site/
+
+# MITRE download used by scripts/refresh_attack.py (about 50 MB)
+enterprise-attack.json
+
+__pycache__/

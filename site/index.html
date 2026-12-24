@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APT name tracker</title>
+<meta name="claude:search" content="A searchable tracker of advanced persistent threat groups that translates each group's name across CrowdStrike, Mandiant, Microsoft and MITRE ATT&amp;CK. Type any alias or technique ID to find groups, filter by country, see each group's ATT&amp;CK techniques by tactic, and see which mappings are disputed. Deep navy page with sky blue and pink accents, a bar chart by country and a cross-reference table. Also called an APT alias map, threat actor naming cross-reference or threat intel cheat sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f2f52;--line:#24496f;--ink:#ffffff;--soft:#b8d4ea;--sky:#8fd3ff;--pink:#ff5c8a}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 14px;max-width:20ch}
+h2{font-weight:600;font-size:24px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch;color:var(--soft)}
+a{color:var(--sky)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:end}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.figs{display:flex;flex-wrap:wrap;gap:28px;margin-top:22px}
+.fig b{display:block;font-weight:300;font-size:44px;line-height:1}
+.fig span{font-size:14px;color:var(--soft)}
+.fig.hot b{color:var(--pink)}
+.chart{background:var(--bg2);border-radius:14px;padding:20px}
+.chart h3{margin:0 0 14px;font-size:15px;font-weight:600;color:var(--soft)}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.2em;align-items:center;gap:10px;margin:9px 0;font-size:15px}
+.bar{display:flex;height:22px;border-radius:4px;overflow:hidden;background:#0a2540}
+.bar i{display:block;height:100%}
+.bar .ok{background:var(--sky)}.bar .cv{background:var(--pink)}
+.row em{font-style:normal;text-align:end;color:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--soft);margin-top:12px}
+.key s{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;text-decoration:none}
+.tools{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=search]{flex:1 1 280px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 14px;height:46px}
+input[type=search]::placeholder{color:#7fa3c2}
+button,select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:var(--sky);color:#0a2540;border-color:var(--sky);font-weight:600}
+button.cvb[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#0a2540}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.count{font-size:14px;color:var(--soft);margin:12px 0 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-weight:600;color:var(--soft);font-size:13px;padding:10px 10px;border-bottom:2px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.g{cursor:pointer}
+tr.g:hover td{background:#0f2f52}
+td.ms{font-weight:600}
+.flag{display:inline-block;margin-left:6px;font-size:12px;color:#0a2540;background:var(--pink);border-radius:4px;padding:0 6px;font-weight:700}
+mark{background:none;color:var(--sky);font-weight:700}
+tr.det td{background:#0f2f52;color:var(--soft);font-size:15px}
+tr.det dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 14px;margin:0}
+tr.det dt{color:var(--ink);font-weight:600}
+tr.det dd{margin:0}
+.cv-note{color:var(--pink)}
+.out{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.small{font-size:13px;color:#8fb0cc}
+.trow{display:grid;grid-template-columns:minmax(0,22em) minmax(0,1fr) 2.2em;gap:12px;align-items:center;width:100%;text-align:start;border:0;border-radius:8px;background:none;padding:6px 8px;margin:2px 0}
+.trow:hover{background:var(--bg2)}
+.trow em{font-style:normal;text-align:end;color:var(--soft)}
+.trow .bar{display:block;height:20px}
+details{margin-top:12px}summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:600px){.trow{grid-template-columns:minmax(0,1fr) 2em}.trow .bar{grid-column:1/-1;grid-row:2}}
+footer li{color:var(--soft);margin:4px 0}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-weight:400}.stack td:empty{display:none}.stack tr.g{border-bottom:1px solid var(--line)}tr.det dl{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:7em minmax(0,1fr) 2em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap top">
+ <div>
+  <h1>One threat group, four names: the APT translation table</h1>
+  <p>CrowdStrike, Mandiant and Microsoft each name the same intrusion sets differently. Search any alias to see what the others call it, which government is assessed to run it, and where the vendors disagree.</p>
+  <div class="figs" id="figs"></div>
+ </div>
+ <div class="chart">
+  <h3>Groups tracked, by attribution</h3>
+  <div id="bars"></div>
+  <div class="key"><span><s style="background:var(--sky)"></s>Names line up across vendors</span><span><s style="background:var(--pink)"></s>Partial or disputed mapping</span></div>
+ </div>
+</div></header>
+
+<section class="band tools"><div class="wrap">
+ <div class="ctl">
+  <label for="q" class="small" style="flex-basis:100%">Search any name, alias, MITRE ID or sector</label>
+  <input id="q" type="search" placeholder="Try Fancy Bear, APT41, Typhoon, G0016 or energy" autocomplete="off">
+ </div>
+ <div class="ctl" id="cc" style="margin-top:12px"></div>
+ <p class="count" id="count" aria-live="polite">Loading the group data…</p>
+</div></section>
+
+<main class="band"><div class="wrap">
+ <div class="scroll"><table class="stack" id="t">
+  <thead><tr><th>CrowdStrike</th><th>Mandiant</th><th>Microsoft</th><th>MITRE ATT&amp;CK</th><th>Assessed sponsor</th><th>Main targets</th></tr></thead>
+  <tbody id="tb"></tbody>
+ </table></div>
+ <p class="small" style="margin-top:12px">Select a row for aliases, notable activity and mapping notes. A dash means that vendor's public name for the group wasn't found in the sources below.</p>
+</div></main>
+
+<section class="band"><div class="wrap">
+ <h2>Techniques most of these groups share</h2>
+ <p>Counted from MITRE ATT&amp;CK: how many of the groups above use each technique, sub-techniques included. Select one to list the groups that use it.</p>
+ <div id="tbars"></div>
+</div></section>
+
+<section class="band tools"><div class="wrap">
+ <h2>How the naming schemes work</h2>
+ <p><b style="color:var(--ink)">CrowdStrike</b> pairs an adjective with an animal for the country or motive: Panda for China, Bear for Russia, Kitten for Iran, Chollima for North Korea, Spider for eCrime. <b style="color:var(--ink)">Mandiant</b> gives APT numbers to attributed state groups, FIN numbers to financially motivated ones and UNC numbers to clusters it hasn't merged yet. <b style="color:var(--ink)">Microsoft</b> has used weather names since April 2023: Typhoon for China, Blizzard for Russia, Sandstorm for Iran, Sleet for North Korea, Tempest for financially motivated groups, and Storm plus a number for clusters still in development.</p>
+ <p>Vendors cluster activity from their own telemetry, so a mapping means "overlaps with," not "is identical to."</p>
+ <div class="out"><button id="cj" type="button">Copy data as JSON</button><button id="cs" type="button">Copy data as CSV</button><span class="small" id="cpm" aria-live="polite" style="align-self:center"></span></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+ <h2>Sources</h2>
+ <p>Names checked Dec 24, 2026. CrowdStrike and Mandiant names come mainly from the other names listed in Microsoft's mapping and the associated names in MITRE ATT&amp;CK; sponsor and target notes follow MITRE's group descriptions, and techniques come from MITRE ATT&amp;CK Enterprise data.</p>
+ <ul>
+  <li><a href="https://learn.microsoft.com/unified-secops/microsoft-threat-actor-naming">How Microsoft names threat actors</a> and its <a href="https://raw.githubusercontent.com/microsoft/mstic/master/PublicFeeds/ThreatActorNaming/MicrosoftMapping.json">JSON mapping</a></li>
+  <li><a href="https://microsoft.com/en-us/security/blog/2025/06/02/announcing-a-new-strategic-collaboration-to-bring-clarity-to-threat-actor-naming">Microsoft and CrowdStrike joint mapping announcement</a> (June 2025)</li>
+  <li><a href="https://attack.mitre.org/groups/">MITRE ATT&amp;CK Groups</a> and the <a href="https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/enterprise-attack.json">ATT&amp;CK Enterprise data</a></li>
+  <li>CrowdStrike adversary pages: <a href="https://www.crowdstrike.com/adversaries/gossamer-bear/">Gossamer Bear</a>, <a href="https://www.crowdstrike.com/adversaries/graceful-spider">Graceful Spider</a></li>
+ </ul>
+</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+fetch('data/apt-groups.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(start).catch(()=>{$('count').textContent='The group data could not load. Reload the page to try again.'});
+function start(D){
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C=['China','Russia','Iran','North Korea','Financially motivated'];
+const lab=c=>c==='Financially motivated'?'eCrime':c;
+let st={q:'',c:'',cv:false,open:-1};
+try{const s=JSON.parse(localStorage.getItem('aptst')||'{}');if(typeof s.q==='string')st.q=s.q;if(C.includes(s.c))st.c=s.c;st.cv=!!s.cv}catch(e){}
+const nCv=D.filter(r=>r.mapping_caveat).length;
+$('figs').innerHTML=[[D.length,'groups mapped'],[C.length,'attribution groups'],[nCv,'partial or disputed','hot']].map(([n,l,h])=>`<div class="fig ${h||''}"><b>${n}</b><span>${l}</span></div>`).join('');
+const max=Math.max(...C.map(c=>D.filter(r=>r.country===c).length));
+$('bars').innerHTML=C.map(c=>{const a=D.filter(r=>r.country===c),k=a.filter(r=>r.mapping_caveat).length,o=a.length-k;return `<div class="row"><span>${esc(lab(c))}</span><div class="bar" style="width:${a.length/max*100}%"><i class="ok" style="width:${o/a.length*100}%"></i><i class="cv" style="width:${k/a.length*100}%"></i></div><em>${a.length}</em></div>`}).join('');
+$('cc').innerHTML=[['','All'],...C.map(c=>[c,lab(c)])].map(([v,l])=>`<button type="button" data-c="${esc(v)}" aria-pressed="false">${esc(l)}</button>`).join('')+`<button type="button" class="cvb" id="cvb" aria-pressed="false">Disputed only</button>`;
+const hay=r=>[r.crowdstrike,r.mandiant,r.microsoft,r.mitre_id,r.mitre_name,r.other_aliases,r.sponsor,r.country,r.sectors.join(' '),r.notable,r.attack_techniques.map(x=>x.id+' '+x.name).join(' ')].join(' ').toLowerCase();
+const hl=s=>{s=esc(s||'');const q=st.q.trim();if(!q)return s;const re=new RegExp('('+esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');return s.replace(re,'<mark>$1</mark>')};
+const mitre=r=>{if(!r.mitre_id)return '—';const id=r.mitre_id.split(' / ')[0];return `<a href="https://attack.mitre.org/groups/${esc(id)}/" onclick="event.stopPropagation()">${hl(r.mitre_id)}</a> ${hl(r.mitre_name)}<br><span class="small">${r.technique_count} techniques</span>`};
+const TAC=['reconnaissance','resource-development','initial-access','execution','persistence','privilege-escalation','defense-evasion','credential-access','discovery','lateral-movement','collection','command-and-control','exfiltration','impact'];
+const tname=s=>s.replace(/-/g,' ').replace(/^./,c=>c.toUpperCase()).replace('Command and control','Command and control');
+const tlink=x=>`<a href="https://attack.mitre.org/techniques/${esc(x.id.replace('.','/'))}/">${hl(x.id)}</a> ${hl(x.name)}`;
+const bytac=r=>TAC.map(a=>[a,r.attack_techniques.filter(x=>x.tactics.includes(a))]).filter(([,l])=>l.length).map(([a,l])=>`<dt>${esc(tname(a))}</dt><dd>${l.map(tlink).join('<br>')}</dd>`).join('');
+function draw(){
+ const q=st.q.trim().toLowerCase();
+ const rows=D.map((r,i)=>[r,i]).filter(([r])=>(!st.c||r.country===st.c)&&(!st.cv||r.mapping_caveat)&&(!q||hay(r).includes(q)));
+ $('tb').innerHTML=rows.map(([r,i])=>{
+  const main=`<tr class="g" data-i="${i}" tabindex="0" aria-expanded="${st.open===i}"><td>${hl(r.crowdstrike)||'—'}</td><td>${hl(r.mandiant)||'—'}</td><td class="ms">${hl(r.microsoft)||'—'}${r.mapping_caveat?'<span class="flag">disputed</span>':''}</td><td>${mitre(r)}</td><td>${hl(r.sponsor)}<br><span class="small">${esc(lab(r.country))}</span></td><td>${hl(r.sectors.join(', '))}</td></tr>`;
+  const det=st.open===i?`<tr class="det"><td colspan="6"><dl><dt>Notable activity</dt><dd>${hl(r.notable)}</dd><dt>Other aliases</dt><dd>${hl(r.other_aliases)||'—'}</dd><dt>How it gets in</dt><dd>${r.initial_access.length?hl(r.initial_access.join(', ')):'No ATT&amp;CK techniques mapped'}</dd>${r.mapping_caveat?`<dt>Mapping note</dt><dd class="cv-note">${esc(r.mapping_caveat)}</dd>`:''}</dl>${r.technique_count?`<details><summary>All ${r.technique_count} ATT&amp;CK techniques, by tactic</summary><dl>${bytac(r)}</dl></details>`:''}</td></tr>`:'';
+  return main+det}).join('');
+ $('count').textContent=rows.length===D.length?`Showing all ${D.length} groups`:`Showing ${rows.length} of ${D.length} groups`+(rows.length?'':'. Try a shorter name, or clear the filters.');
+ document.querySelectorAll('#cc [data-c]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===st.c)));
+ $('cvb').setAttribute('aria-pressed',String(st.cv));
+ try{localStorage.setItem('aptst',JSON.stringify({q:st.q,c:st.c,cv:st.cv}))}catch(e){}
+}
+$('q').value=st.q;
+$('q').addEventListener('input',e=>{st.q=e.target.value;st.open=-1;draw()});
+$('cc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='cvb')st.cv=!st.cv;else st.c=b.dataset.c;st.open=-1;draw()});
+const tog=tr=>{const i=+tr.dataset.i;st.open=st.open===i?-1:i;draw();const n=document.querySelector(`tr.g[data-i="${i}"]`);n&&n.focus()};
+$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr.g');if(tr)tog(tr)});
+$('tb').addEventListener('keydown',e=>{const tr=e.target.closest('tr.g');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tog(tr)}});
+const csv=()=>{const k=Object.keys(D[0]);const f=v=>{v=Array.isArray(v)?v.join('; '):String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return [k.join(','),...D.map(r=>k.map(x=>f(r[x])).join(','))].join('\n')};
+const cp=async t=>{try{await navigator.clipboard.writeText(t);$('cpm').textContent='Copied.'}catch(e){$('cpm').textContent='Your browser blocked copying here.'}};
+$('cj').addEventListener('click',()=>cp(JSON.stringify(D,null,1)));
+$('cs').addEventListener('click',()=>cp(csv()));
+const cnt={},nm={};D.forEach(r=>{new Set(r.attack_techniques.map(x=>x.id.split('.')[0])).forEach(id=>{cnt[id]=(cnt[id]||0)+1});r.attack_techniques.forEach(x=>{const id=x.id.split('.')[0];if(!nm[id]||!x.id.includes('.'))nm[id]=x.name.split(': ')[0]})});
+const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b)).slice(0,12);
+$('tbars').innerHTML=top.map(id=>`<button type="button" class="trow" data-t="${esc(id)}"><span>${esc(id)} ${esc(nm[id])}</span><span class="bar"><i class="ok" style="width:${cnt[id]/D.length*100}%"></i></span><em>${cnt[id]}</em></button>`).join('');
+$('tbars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.q=b.dataset.t;st.c='';st.cv=false;st.open=-1;$('q').value=st.q;draw();$('q').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})});
+draw();
+}
+}
+</script>
+</body>
+</html>
