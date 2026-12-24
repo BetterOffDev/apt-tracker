@@ -68,9 +68,9 @@ The download is about 50 MB and is git-ignored. Vendor-name changes aren't autom
 2. Each group was matched to its ATT&CK intrusion set in [MITRE's STIX data](https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/enterprise-attack.json) by alias, and the alias lists were compared. Sponsor, sectors and notable activity follow MITRE's group descriptions.
 3. Where the two sources disagreed, the row got a `mapping_caveat` rather than a forced match.
 4. Two CrowdStrike names that appear in neither list were checked on CrowdStrike's own pages: [Gossamer Bear](https://www.crowdstrike.com/adversaries/gossamer-bear/) and [Graceful Spider](https://www.crowdstrike.com/adversaries/graceful-spider).
-5. Techniques come from the ATT&CK `uses` relationships between each intrusion set and its attack patterns.
+5. Techniques come from the ATT&CK uses relationships between each intrusion set and its attack patterns.
 
-Names were checked on Dec 24, 2026.
+Names were checked on Dec 23, 2026.
 
 ## Known limits
 
