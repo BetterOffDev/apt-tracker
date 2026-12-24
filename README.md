@@ -2,6 +2,8 @@
 
 A searchable cross-reference of advanced persistent threat (APT) group names. Security vendors each name the same activity differently: Russia's GRU Unit 26165 is Fancy Bear to CrowdStrike, APT28 to Mandiant, Forest Blizzard to Microsoft and G0007 in MITRE ATT&CK®. This project lines those names up for 42 widely tracked state and financially motivated groups, and attaches the ATT&CK techniques each group is reported to use.
 
+**Live site: https://betteroffdev.github.io/apt-tracker/**
+
 Everything here comes from public sources (listed below). The tracker is a research aid, not an authoritative attribution.
 
 ## What's in the repo
@@ -13,12 +15,19 @@ Everything here comes from public sources (listed below). The tracker is a resea
 | `data/apt-groups.csv` | The same data flattened for spreadsheets |
 | `scripts/refresh_attack.py` | Rebuilds the ATT&CK fields from MITRE's data and rewrites both data files |
 | `scripts/build_site.sh` | Assembles the publishable site in `_site/` (the page plus a copy of `data/`) |
+| `.github/workflows/pages.yml` | Builds the site and deploys it to GitHub Pages on every push to `main` |
 
 ## Using the tracker
 
-Search any vendor name, alias, MITRE ID, sector or technique ID. You can filter by country and by disputed mappings. Open a row for aliases, notable activity, mapping notes and every ATT&CK technique grouped by tactic. A chart shows the techniques shared by the most groups. The page can also copy the data as JSON or CSV.
+Open the [live site](https://betteroffdev.github.io/apt-tracker/). Search any vendor name, alias, MITRE ID, sector or technique ID. You can filter by country and by disputed mappings. Open a row for aliases, notable activity, mapping notes and every ATT&CK technique grouped by tactic. A chart shows the techniques shared by the most groups. The page can also copy the data as JSON or CSV.
 
-The page loads `data/apt-groups.json` with `fetch()`, so it needs to be served over HTTP. Opening it from disk (`file://`) won't work. To preview locally:
+### Hosting
+
+The site is published with GitHub Pages. The workflow in `.github/workflows/pages.yml` runs `scripts/build_site.sh` and deploys `_site/` on every push to `main`, so a change to `data/` or `site/` goes live within a minute or two. It can also be run by hand from the Actions tab.
+
+### Running it locally
+
+Use a local copy to preview data or page changes before pushing, or to work offline. It needs only bash and Python 3.
 
 ```
 scripts/build_site.sh
@@ -26,6 +35,8 @@ python3 -m http.server --directory _site
 ```
 
 Then open http://localhost:8000.
+
+The page loads `data/apt-groups.json` with `fetch()`, so it has to be served over HTTP. Opening `site/index.html` from disk (`file://`) won't work, and `site/` alone has no data folder beside it. Run the build step first.
 
 ## Data model
 
