@@ -1,4 +1,4 @@
-# APT name tracker
+# APT Name Tracker
 
 A searchable cross-reference of advanced persistent threat (APT) group names. Security vendors each name the same activity differently: Russia's GRU Unit 26165 is Fancy Bear to CrowdStrike, APT28 to Mandiant, Forest Blizzard to Microsoft and G0007 in MITRE ATT&CK®. This project lines those names up for 42 widely tracked state and financially motivated groups, and attaches the ATT&CK techniques each group is reported to use.
 
